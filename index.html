@@ -1,0 +1,84 @@
+h1>Biblioteca</h1>
+<input type="text" placeholder="Digite o título do livro" id="titulo">
+<input type="text" placeholder="Digite o nome do autor" id="autor">
+
+<button onclick="cadastrar()">Cadastrar Livro</button>
+<button onclick="visualizar()">Visualizar Biblioteca</button>
+
+<div id="lista"></div>
+
+<script>
+    let _livros = JSON.parse(localStorage.getItem('livros')) || []
+
+    function cadastrar () {
+        let titulo = document.getElementById('titulo').value.trim()
+        let autor = document.getElementById('autor').value.trim()
+        
+        if (!titulo || !autor) {
+            alert('Por favor, preencha todos os campos.')
+            return
+        }
+
+        let livro = {
+            'titulo': titulo,
+            'autor': autor
+        }
+
+        let existe = false
+        _livros.forEach((i) => {
+            if (titulo.toLowerCase() === i.titulo.toLowerCase()) {
+                existe = true
+            }
+        })
+
+        if (existe) {
+            alert('Esse livro já está cadastrado na sua biblioteca!')
+        } else {
+            _livros.push(livro)
+            localStorage.setItem('livros', JSON.stringify(_livros))
+            alert('Livro cadastrado com sucesso!')
+            document.getElementById('titulo').value = ''
+            document.getElementById('autor').value = ''
+            visualizar()
+        }       
+    }
+
+    function visualizar() {
+        let lista = document.getElementById('lista')
+        lista.innerHTML = ''
+        
+        _livros.forEach((livro, i) => {
+            lista.innerHTML += `<strong>Título:</strong> ${livro.titulo} | <strong>Autor:</strong> ${livro.autor} <br>
+                <button onclick="deletar(${i})">Deletar</button>
+                <button onclick="editar(${i})">Editar</button>
+                <br><br>
+            `
+        })
+    }
+
+    function editar(i) {
+        let novoTitulo = prompt('Digite o novo título:', _livros[i].titulo)
+        let novoAutor = prompt('Digite o novo autor:', _livros[i].autor)
+
+        if (novoTitulo && novoAutor){
+            let existe = _livros.some((l, index) => l.titulo.toLowerCase() === novoTitulo.toLowerCase() && index !== i)
+            
+            if (existe) {
+                alert('Já existe um livro cadastrado com este título!')
+                return
+            }
+
+            _livros[i].titulo = novoTitulo
+            _livros[i].autor = novoAutor
+
+            localStorage.setItem('livros', JSON.stringify(_livros))
+            visualizar()
+        }
+    }
+
+    function deletar(i) {
+        _livros.splice(i, 1)
+        localStorage.setItem('livros', JSON.stringify(_livros))
+        visualizar()
+    }
+</script>
