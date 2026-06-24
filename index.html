@@ -82,3 +82,166 @@ h1>Biblioteca</h1>
         visualizar()
     }
 </script>
+
+
+
+<h1>Almoxarifado</h1>
+<input type="text" placeholder="Digite o nome do produto:" id="nome">
+<input type="text" placeholder="Digite a quantidade do produto:" id="quantia">
+
+<button onclick="cadastrar()">Cadastrar</button>
+<button onclick="visualizar()">Visualizar</button>
+
+<div id="lista"></div>
+
+<script>
+    let _produtos = JSON.parse(localStorage.getItem('produtos')) || []
+
+    function cadastrar () {
+        let nome = document.getElementById('nome').value.trim()
+        let quantia = document.getElementById('quantia').value.trim()
+        
+        if (!nome || !quantia) return alert('Preencha todos os campos!')
+        
+        let produto = {
+            'nome': nome,
+            'quantia': quantia
+        }
+
+        let existe = false
+        _produtos.forEach((p) => {
+            if (nome.toLowerCase() === p.nome.toLowerCase()) {
+                existe = true
+            }
+        })
+
+        if (existe) {
+            alert('Produto já existe')
+        } else {
+            _produtos.push(produto)
+            localStorage.setItem('produtos', JSON.stringify(_produtos))
+            alert('Produto cadastrado!')
+            visualizar()
+        }       
+    }
+
+    function visualizar() {
+        let lista = document.getElementById('lista')
+        lista.innerHTML = ''
+
+        _produtos.forEach((produto, i) => {
+            lista.innerHTML += `<strong>Produto:</strong> ${produto.nome} | <strong>Qtd:</strong> ${produto.quantia} <br>
+                <button onclick="deletar(${i})">Deletar</button>
+                <button onclick="editar(${i})">Editar</button>
+                <br><br>
+            `
+        })
+    }
+
+    function editar(i) {
+        let novoNome = prompt('Digite o novo nome:', _produtos[i].nome)
+        let novaQuantia = prompt('Digite a nova quantia:', _produtos[i].quantia)
+
+        if (novoNome && novaQuantia){
+            _produtos[i].nome = novoNome
+            _produtos[i].quantia = novaQuantia
+            localStorage.setItem('produtos', JSON.stringify(_produtos))
+            visualizar()
+        }
+    }
+
+    function deletar(i) {
+        _produtos.splice(i, 1)
+        localStorage.setItem('produtos', JSON.stringify(_produtos))
+        visualizar()
+    }
+</script>
+
+
+
+
+<h1>Mídias favoritas</h1>
+<input type="text" placeholder="Digite o título do filme/série:" id="titulo">
+<input type="text" placeholder="Digite o gênero (ex: Ação, Drama):" id="genero">
+
+<button onclick="cadastrar()">Cadastrar</button>
+<button onclick="visualizar()">Visualizar</button>
+
+<div id="lista"></div>
+
+<script>
+    let _filmes = JSON.parse(localStorage.getItem('filmes')) || []
+
+    function cadastrar () {
+        let titulo = document.getElementById('titulo').value.trim()
+        let genero = document.getElementById('genero').value.trim()
+        
+        if (!titulo || !genero) {
+            alert('Por favor, preencha todos os campos!')
+            return
+        }
+
+        let filme = {
+            'titulo': titulo,
+            'genero': genero
+        }
+
+        let existe = false
+        _filmes.forEach((f) => {
+            if (titulo.toLowerCase() === f.titulo.toLowerCase()) {
+                existe = true
+            }
+        })
+
+        if (existe) {
+            alert('Este filme ou série já está na sua lista!')
+        } else {
+            _filmes.push(filme)
+            localStorage.setItem('filmes', JSON.stringify(_filmes))
+            alert('Mídia cadastrada com sucesso!')
+        
+            document.getElementById('titulo').value = ''
+            document.getElementById('genero').value = ''
+            visualizar()
+        }       
+    }
+
+    function visualizar() {
+        let lista = document.getElementById('lista')
+        lista.innerHTML = ''
+
+        _filmes.forEach((filme, i) => {
+            lista.innerHTML += `<strong>Título:</strong> ${filme.titulo} | <strong>Gênero:</strong> ${filme.genero} <br>
+                <button onclick="deletar(${i})">Deletar</button>
+                <button onclick="editar(${i})">Editar</button>
+                <br><br>
+            `
+        })
+    }
+
+    function editar(i) {
+        let novoTitulo = prompt('Digite o novo título:', _filmes[i].titulo)
+        let novoGenero = prompt('Digite o novo gênero:', _filmes[i].genero)
+
+        if (novoTitulo && novoGenero){
+            let existe = _filmes.some((f, index) => f.titulo.toLowerCase() === novoTitulo.toLowerCase() && index !== i)
+            
+            if (existe) {
+                alert('Já existe uma mídia com este título!')
+                return
+            }
+
+            _filmes[i].titulo = novoTitulo
+            _filmes[i].genero = novoGenero
+
+            localStorage.setItem('filmes', JSON.stringify(_filmes))
+            visualizar()
+        }
+    }
+
+    function deletar(i) {
+        _filmes.splice(i, 1)
+        localStorage.setItem('filmes', JSON.stringify(_filmes))
+        visualizar()
+    }
+</script>
